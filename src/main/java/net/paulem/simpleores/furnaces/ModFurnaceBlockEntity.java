@@ -10,15 +10,13 @@ import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class ModFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
-    private static final Component DEFAULT_NAME = Component.translatable("container.furnace");
-
     public ModFurnaceBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
         super(ModFurnacesEntities.FABRIC_FURNACE, worldPosition, blockState, RecipeType.SMELTING);
     }
 
     @Override
     protected Component getDefaultName() {
-        return DEFAULT_NAME;
+        return Component.translatable(getBlockState().getBlock().asItem().getDescriptionId());
     }
 
     @Override
