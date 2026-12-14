@@ -157,11 +157,11 @@ deps.bucketlib = "26.3-5.3.0.1"
 
 [fabric."26.4"]
 version_range = "~26.4-"
-deps.minecraft = "26.4-snapshot-10"
-deps.fabric_api = "0.166.3+26.4"
-#deps.midnightlib = "1.10.0+26.3-fabric"
-#deps.cloth_config = "26.3.159"
-#deps.mod_menu = "22.0.0-alpha.2"
+deps.minecraft = "26.4"
+deps.fabric_api = "0.169.4+26.4"
+deps.midnightlib = "1.10.1+26.4-fabric"
+#deps.cloth_config = "26.4.173"
+deps.mod_menu = "22.0.0-rc.1"
 #deps.bucketlib = "26.3-5.3.0.1"
 
 
