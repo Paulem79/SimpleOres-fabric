@@ -315,7 +315,8 @@ publishMods {
 
         minecraftVersions.addAll(versions)
 
-        requires("fabric-api")
+        // Project id of Fabric API: its slug lookup ("/project/fabric-api/check") answered 500 on Modrinth
+        requires("P7dR8mSH")
 
         optional("midnightlib")
         optional("modmenu")

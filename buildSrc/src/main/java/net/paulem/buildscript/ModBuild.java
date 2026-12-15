@@ -44,7 +44,15 @@ public final class ModBuild {
 
     /** Repositories used by both loaders, the loader specific ones are given as {@code extraUrls}. */
     public static void repositories(RepositoryHandler repos, String... extraUrls) {
-        repos.mavenCentral();
+        // Maven Central answers 429 to the shared CI runners, so it is not asked for what only other repositories host
+        repos.mavenCentral(central -> central.content(content -> {
+            content.excludeGroup("net.paulem.sclib");
+            content.excludeGroup("dev.faststats.metrics");
+            content.excludeGroup("maven.modrinth");
+            content.excludeGroup("eu.midnightdust");
+            content.excludeGroup("me.shedaniel.cloth");
+            content.excludeGroupByRegex("com\\.github\\..*");
+        }));
         repos.mavenLocal();
         for (String url : extraUrls) {
             repos.maven(repo -> repo.setUrl(url));

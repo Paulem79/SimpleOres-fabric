@@ -86,10 +86,12 @@ jobs:
       - name: runDatagen
         run: |
           # Minecraft downloads sometimes get cut off: the files already downloaded stay cached, so retrying resumes the work
-          for attempt in 1 2 3; do
+          for attempt in 1 2 3 4; do
             ./gradlew ":${{ matrix.version }}-fabric:runDatagen" --stacktrace && break
-            [ "$attempt" = 3 ] && exit 1
-            echo "Attempt $attempt failed, retrying"
+            [ "$attempt" = 4 ] && exit 1
+            # Maven Central answers 429 to the shared runners, a pause lets the quota recover
+            echo "Attempt $attempt failed, retrying in $((attempt * 60))s"
+            sleep $((attempt * 60))
           done
 
       - name: 🔨 Build project
@@ -98,10 +100,12 @@ jobs:
           if [ "${{ matrix.neoforge }}" = "true" ]; then
             TASKS="$TASKS :${{ matrix.version }}-neoforge:build"
           fi
-          for attempt in 1 2 3; do
+          for attempt in 1 2 3 4; do
             ./gradlew $TASKS --stacktrace && break
-            [ "$attempt" = 3 ] && exit 1
-            echo "Attempt $attempt failed, retrying"
+            [ "$attempt" = 4 ] && exit 1
+            # Maven Central answers 429 to the shared runners, a pause lets the quota recover
+            echo "Attempt $attempt failed, retrying in $((attempt * 60))s"
+            sleep $((attempt * 60))
           done
 
       - name: 📂 Gather Artifacts

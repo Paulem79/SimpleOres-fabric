@@ -12,6 +12,8 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 repositories {
+    // Google's mirror first: Maven Central answers 429 to the shared CI runners
+    maven("https://maven-central.storage-download.googleapis.com/maven2/")
     mavenCentral()
 }
 

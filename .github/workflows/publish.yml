@@ -96,10 +96,12 @@ jobs:
         if: ${{ inputs.source == 'build' }}
         run: |
           # Minecraft downloads sometimes get cut off: the files already downloaded stay cached, so retrying resumes the work
-          for attempt in 1 2 3; do
+          for attempt in 1 2 3 4; do
             ./gradlew ":${{ matrix.version }}-fabric:runDatagen" --stacktrace && break
-            [ "$attempt" = 3 ] && exit 1
-            echo "Attempt $attempt failed, retrying"
+            [ "$attempt" = 4 ] && exit 1
+            # Maven Central answers 429 to the shared runners, a pause lets the quota recover
+            echo "Attempt $attempt failed, retrying in $((attempt * 60))s"
+            sleep $((attempt * 60))
           done
 
       - name: 🔨 Build project
@@ -109,10 +111,12 @@ jobs:
           if [ "${{ matrix.neoforge }}" = "true" ]; then
             TASKS="$TASKS :${{ matrix.version }}-neoforge:build"
           fi
-          for attempt in 1 2 3; do
+          for attempt in 1 2 3 4; do
             ./gradlew $TASKS --stacktrace && break
-            [ "$attempt" = 3 ] && exit 1
-            echo "Attempt $attempt failed, retrying"
+            [ "$attempt" = 4 ] && exit 1
+            # Maven Central answers 429 to the shared runners, a pause lets the quota recover
+            echo "Attempt $attempt failed, retrying in $((attempt * 60))s"
+            sleep $((attempt * 60))
           done
 
       - name: 📂 Gather built jars
@@ -153,12 +157,31 @@ jobs:
 
       - name: ⬆️ Upload to Modrinth/CurseForge
         run: |
-          TASKS=":${{ matrix.version }}-fabric:publishMods"
+          # Each platform is its own Gradle run with its own retries: a Modrinth outage (500 while looking up the
+          # dependencies) used to fail the whole step after CurseForge had already received the file, and a rerun
+          # uploaded it a second time. The lookup fails before any upload, so retrying a platform is safe
+          upload() {
+            for attempt in 1 2 3 4 5; do
+              # Published serially, the prebuilt jars (dist/) are uploaded as they are
+              ./gradlew "$1" --stacktrace --no-parallel --max-workers=1 -PprebuiltJarsDir="$PWD/dist" && return 0
+              echo "$1 failed (attempt $attempt), retrying in $((attempt * 30))s"
+              sleep $((attempt * 30))
+            done
+            return 1
+          }
+
+          LOADERS="fabric"
           if [ "${{ matrix.neoforge }}" = "true" ]; then
-            TASKS="$TASKS :${{ matrix.version }}-neoforge:publishMods"
+            LOADERS="fabric neoforge"
           fi
-          # Published serially, the prebuilt jars (dist/) are uploaded as they are
-          ./gradlew $TASKS --stacktrace --no-parallel --max-workers=1 -PprebuiltJarsDir="$PWD/dist"
+
+          FAILED=0
+          for loader in $LOADERS; do
+            for platform in Curseforge Modrinth; do
+              upload ":${{ matrix.version }}-$loader:publish$platform" || { echo "::error::publish$platform failed for $loader"; FAILED=1; }
+            done
+          done
+          exit $FAILED
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_UPLOAD_TOKEN }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_UPLOAD_TOKEN }}
