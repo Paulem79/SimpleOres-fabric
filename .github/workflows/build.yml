@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       # maven.paulem.net is self-hosted, too many concurrent jobs cause connection timeouts
-      max-parallel: 6
+      max-parallel: 3
       matrix:
         include:
           - { version: "1.19.4", neoforge: false }
@@ -90,8 +90,8 @@ jobs:
             ./gradlew ":${{ matrix.version }}-fabric:runDatagen" --stacktrace && break
             [ "$attempt" = 4 ] && exit 1
             # Maven Central answers 429 to the shared runners, a pause lets the quota recover
-            echo "Attempt $attempt failed, retrying in $((attempt * 60))s"
-            sleep $((attempt * 60))
+            echo "Attempt $attempt failed, retrying in $((attempt * 120))s"
+            sleep $((attempt * 120))
           done
 
       - name: 🔨 Build project
@@ -104,8 +104,8 @@ jobs:
             ./gradlew $TASKS --stacktrace && break
             [ "$attempt" = 4 ] && exit 1
             # Maven Central answers 429 to the shared runners, a pause lets the quota recover
-            echo "Attempt $attempt failed, retrying in $((attempt * 60))s"
-            sleep $((attempt * 60))
+            echo "Attempt $attempt failed, retrying in $((attempt * 120))s"
+            sleep $((attempt * 120))
           done
 
       - name: 📂 Gather Artifacts
