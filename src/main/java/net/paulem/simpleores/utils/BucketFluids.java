@@ -20,6 +20,10 @@ import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 /^import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
 ^///?}
+//? if neoforge && >=26.4 {
+/^import net.neoforged.neoforge.registries.datamaps.builtin.FluidTemperature;
+import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
+^///?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
@@ -74,7 +78,9 @@ public class BucketFluids {
     public static Component nameOf(Fluid fluid) {
         //? if fabric {
         return FluidVariantAttributes.getName(FluidVariant.of(fluid));
-        //?} else {
+        //?} else if >=26.4 {
+        /^return fluid.getDescription();
+        ^///?} else {
         /^return fluid.getFluidType().getDescription();
         ^///?}
     }
@@ -82,7 +88,11 @@ public class BucketFluids {
     public static int temperatureOf(Fluid fluid) {
         //? if fabric {
         return FluidVariantAttributes.getTemperature(FluidVariant.of(fluid));
-        //?} else {
+        //?} else if >=26.4 {
+        /^// The temperatures moved to a data map, a fluid without an entry counts as water
+        FluidTemperature temperature = fluid.builtInRegistryHolder().getData(NeoForgeDataMaps.FLUID_TEMPERATURES);
+        return temperature == null ? FluidTemperature.WATER_TEMPERATURE : temperature.kelvin();
+        ^///?} else {
         /^return fluid.getFluidType().getTemperature();
         ^///?}
     }

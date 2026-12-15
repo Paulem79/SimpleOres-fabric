@@ -44,7 +44,7 @@ jobs:
           - { version: "26.1", neoforge: true }
           - { version: "26.2", neoforge: true }
           - { version: "26.3", neoforge: true }
-          - { version: "26.4", neoforge: false }
+          - { version: "26.4", neoforge: true }
 
     # The changelog is fetched while configuring Gradle, the token avoids anonymous API rate limits
     env:

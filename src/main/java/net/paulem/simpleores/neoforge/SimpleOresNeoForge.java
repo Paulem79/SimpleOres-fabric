@@ -3,9 +3,11 @@ package net.paulem.simpleores.neoforge;
 //? if neoforge {
 /*import net.minecraft.core.registries.Registries;
 import net.neoforged.bus.api.IEventBus;
+//? if hasFaststats {
 import dev.faststats.ErrorTracker;
 import dev.faststats.Metrics;
 import dev.faststats.neoforge.NeoForgeContext;
+//?}
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -25,6 +27,7 @@ import net.paulem.simpleores.villagers.ModLegacyVillagersTrades;
 public class SimpleOresNeoForge {
 	private static boolean contentRegistered = false;
 
+	//? if hasFaststats {
 	public static final ErrorTracker ERROR_TRACKER = ErrorTracker.contextAware();
 
 	private final NeoForgeContext faststats = new NeoForgeContext.Factory(SimpleOres.MOD_ID, SimpleOres.FASTSTATS_TOKEN)
@@ -32,6 +35,7 @@ public class SimpleOresNeoForge {
 			.errorTrackerService(ERROR_TRACKER)
 			.metrics(Metrics.Factory::create)
 			.create();
+	//?}
 
 	public SimpleOresNeoForge(IEventBus modBus) {
 		SimpleOres.loadConfig();

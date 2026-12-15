@@ -11,10 +11,16 @@ import net.paulem.simpleores.ModModelPredicateProvider;
 import net.paulem.simpleores.SimpleOres;
 import net.paulem.simpleores.tooltip.TooltipItem;
 //? if containsBucket && !hasBucketlib {
-/^import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
-import net.paulem.simpleores.bucket.renderer.CopperBucketItemSpecialRenderer;
+/^import net.paulem.simpleores.bucket.renderer.CopperBucketItemSpecialRenderer;
 import net.paulem.simpleores.bucket.renderer.CopperEmptyBucketItemSpecialRenderer;
 import net.paulem.sclib.SCId;
+^///?}
+//? if containsBucket && !hasBucketlib && >=26.4 {
+/^import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.neoforged.neoforge.registries.RegisterEvent;
+^///?}
+//? if containsBucket && !hasBucketlib && <26.4 {
+/^import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
 ^///?}
 
 // The config screen of MidnightLib is registered by MidnightLib itself
@@ -24,7 +30,14 @@ public class SimpleOresNeoForgeClient {
 		// Item properties are not thread safe
 		modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(ModModelPredicateProvider::registerModModels));
 
-		//? if containsBucket && !hasBucketlib {
+		//? if containsBucket && !hasBucketlib && >=26.4 {
+		/^modBus.addListener(RegisterEvent.class, event -> {
+			event.register(BuiltInClientRegistries.ITEM_MODEL_TYPE.key(), SCId.of(SimpleOres.MOD_ID, "copper_bucket_renderer"), () -> CopperBucketItemSpecialRenderer.Unbaked.MAP_CODEC);
+			event.register(BuiltInClientRegistries.ITEM_MODEL_TYPE.key(), SCId.of(SimpleOres.MOD_ID, "empty_copper_bucket_renderer"), () -> CopperEmptyBucketItemSpecialRenderer.Unbaked.MAP_CODEC);
+		});
+		^///?}
+
+		//? if containsBucket && !hasBucketlib && <26.4 {
 		/^modBus.addListener(RegisterItemModelsEvent.class, event -> {
 			event.register(SCId.of(SimpleOres.MOD_ID, "copper_bucket_renderer"), CopperBucketItemSpecialRenderer.Unbaked.MAP_CODEC);
 			event.register(SCId.of(SimpleOres.MOD_ID, "empty_copper_bucket_renderer"), CopperEmptyBucketItemSpecialRenderer.Unbaked.MAP_CODEC);

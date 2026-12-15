@@ -59,6 +59,10 @@ sourceSets {
                 project.file("versions/${stonecutter.current.project}/src/main/resources"),
                 // On NeoForge the ores are added by biome modifiers, not code
                 rootProject.file("sc-resources/neoforge/resources"),
+                // 26.4 reads each file of loot_modifiers as a modifier ("condition" instead of "conditions"),
+                // and the global_loot_modifiers.json list is gone
+                if (stonecutter.eval(stonecutter.current.version, ">=26.4")) rootProject.file("sc-resources/neoforge/loot-26.4")
+                else rootProject.file("sc-resources/neoforge/legacy-loot"),
                 if (hasBucketlib) rootProject.file("sc-resources/main/hasbucketlib")
                 else rootProject.file("sc-resources/main/nobucketlib")
             )
@@ -222,10 +226,12 @@ dependencies {
     implementation(sclib)
     jarJar(sclib)
 
-    // Statistics, bundled in the jar
-    val faststats = "dev.faststats.metrics:neoforge:${stonecutter.properties.getAs<String>("faststats_version")}+mc$minecraftVersion"
-    implementation(faststats)
-    jarJar(faststats)
+    // Statistics, bundled in the jar. No artifact above 26.3
+    if (stonecutter.eval(stonecutter.current.version, "<=26.3")) {
+        val faststats = "dev.faststats.metrics:neoforge:${stonecutter.properties.getAs<String>("faststats_version")}+mc$minecraftVersion"
+        implementation(faststats)
+        jarJar(faststats)
+    }
 
     depOrNull("midnightlib")?.let { midnightlibVersion ->
         // Versions without "+" are only published on Modrinth
